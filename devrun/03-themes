@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BAT_THEMES_DIR="$(bat --config-dir)/themes"
+mkdir -p "$BAT_THEMES_DIR"
+
+curl -fsSL \
+  "https://raw.githubusercontent.com/catppuccin/bat/main/themes/Catppuccin%20Mocha.tmTheme" \
+  -o "$BAT_THEMES_DIR/Catppuccin Mocha.tmTheme"
+
+bat cache --build

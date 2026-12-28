@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
+CFG="$DOTFILES_DIR/config"
+
+link_file() {
+  local src="$1"
+  local dst="$2"
+
+  if [[ ! -e "$src" ]]; then
+    echo "  ! Skipping $dst (missing source: $src)"
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$dst")"
+
+  # Back up existing real files/dirs (preserve relative path, skip if already a symlink)
+  if [[ -e "$dst" && ! -L "$dst" ]]; then
+    local rel="${dst#"$HOME"/}"
+    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    cp -r "$dst" "$BACKUP_DIR/$rel"
+    rm -rf "$dst"
+  fi
+
+  ln -sfn "$src" "$dst"
+  echo "  linked $dst -> $src"
+}
+
+# Home-level dotfiles
+link_file "$CFG/zsh/.zshrc" "$HOME/.zshrc"
+link_file "$CFG/tmux/.tmux.conf" "$HOME/.tmux.conf"
+link_file "$CFG/git/.gitconfig" "$HOME/.gitconfig"
+link_file "$CFG/bin/tmux-sessionizer" "$HOME/.tmux-sessionizer"
+[[ -f "$CFG/bin/tmux-sessionizer" ]] && chmod +x "$CFG/bin/tmux-sessionizer"
+
+# XDG ~/.config files
+link_file "$CFG/ghostty/config" "$HOME/.config/ghostty/config"
+link_file "$CFG/starship.toml" "$HOME/.config/starship.toml"
+link_file "$CFG/eza/theme.yml" "$HOME/.config/eza/theme.yml"
+link_file "$CFG/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
+link_file "$CFG/lazydocker/config.yml" "$HOME/.config/lazydocker/config.yml"
+link_file "$CFG/code-oss/settings.json" "$HOME/.config/Code - OSS/User/settings.json"
+
+# LazyVim custom plugin overrides
+for plugin in "$CFG"/nvim/lua/plugins/*.lua; do
+  [[ -e "$plugin" ]] || continue
+  link_file "$plugin" "$HOME/.config/nvim/lua/plugins/$(basename "$plugin")"
+done

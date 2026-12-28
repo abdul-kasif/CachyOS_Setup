@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DRY_RUN=0
+FILTER=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) DRY_RUN=1 ;;
+    *) FILTER="$1" ;;
+  esac
+  shift
+done
+
+export DOTFILES_DIR="$SCRIPT_DIR"
+export DRY_RUN
+
+for script in "$SCRIPT_DIR"/devrun/*; do
+  [[ -x "$script" ]] || continue
+  name="$(basename "$script")"
+
+  if [[ -n "$FILTER" && "$name" != *"$FILTER"* ]]; then
+    continue
+  fi
+
+  echo "==> Running $name"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[dry-run] $script"
+  else
+    "$script"
+  fi
+done

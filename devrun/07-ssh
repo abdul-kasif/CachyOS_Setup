@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+EMAIL="abdulkasif.ra@gmail.com"
+SSH_DIR="$HOME/.ssh"
+KEY_PATH="$SSH_DIR/id_ed25519"
+SSH_CONFIG="$SSH_DIR/config"
+
+mkdir -p "$SSH_DIR"
+chmod 700 "$SSH_DIR"
+
+# 1. Generate ed25519 key if it doesn't already exist
+if [[ -f "$KEY_PATH" ]]; then
+  echo "==> SSH key already exists at $KEY_PATH (skipping generation)"
+else
+  echo "==> Generating new ed25519 SSH key for $EMAIL..."
+  # Prompts for an optional passphrase (press Enter twice for none)
+  ssh-keygen -t ed25519 -C "$EMAIL" -f "$KEY_PATH"
+  chmod 600 "$KEY_PATH"
+  chmod 644 "${KEY_PATH}.pub"
+fi
+
+# 2. Configure ~/.ssh/config for GitHub (if not already present)
+if [[ ! -f "$SSH_CONFIG" ]] || ! grep -q "Host github.com" "$SSH_CONFIG"; then
+  echo "==> Adding GitHub host entry to $SSH_CONFIG..."
+  cat <<EOF >>"$SSH_CONFIG"
+
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile $KEY_PATH
+  AddKeysToAgent yes
+EOF
+  chmod 600 "$SSH_CONFIG"
+fi
+
+# 3. Start ssh-agent (if not running) and add the key
+if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
+  eval "$(ssh-agent -s)" >/dev/null
+fi
+ssh-add "$KEY_PATH" 2>/dev/null || true
+
+# 4. Copy public key to clipboard (Wayland) and print it
+echo ""
+echo "==> Your public SSH key:"
+cat "${KEY_PATH}.pub"
+echo ""
+
+if command -v wl-copy &>/dev/null; then
+  wl-copy <"${KEY_PATH}.pub"
+  echo "✓ Public key copied to clipboard!"
+fi
+
+echo "==> Add it to GitHub: https://github.com/settings/ssh/new"
+echo "==> Then test with:   ssh -T git@github.com"

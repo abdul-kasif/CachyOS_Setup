@@ -1,0 +1,7 @@
+[user]
+	email = abdulkasif.ra@gmail.com
+	name = Abdul Kasif
+[init]
+	defaultBranch = main
+[core]
+	editor = nvim
