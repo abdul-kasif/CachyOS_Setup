@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MISE_BIN="$HOME/.local/bin/mise"
+
+if [[ ! -x "$MISE_BIN" ]]; then
+  echo "==> Installing mise..."
+  curl -fsSL https://mise.run | sh
+else
+  echo "==> mise already installed at $MISE_BIN"
+fi
+
+echo "==> Installing runtimes from ~/.config/mise/config.toml..."
+"$MISE_BIN" install
