@@ -3,8 +3,8 @@ set -euo pipefail
 
 PACKAGES=(
   ghostty zsh zsh-syntax-highlighting zsh-autosuggestions starship
-  tmux neovim code
-  ttf-firacode-nerd ttf-meslo-nerd ttf-fantasque-nerd ttf-jetbrain-mono-nerd
+  tmux neovim code chromium
+  ttf-firacode-nerd ttf-meslo-nerd ttf-fantasque-nerd
   ripgrep fd bat eza fzf zoxide
   lazygit lazydocker go-task
   gcc make unzip wl-clipboard yay curl git
