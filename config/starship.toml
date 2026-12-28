@@ -45,7 +45,7 @@ read_only = " "
 read_only_style = "bold #F38BA8"
 
 [directory.substitutions]
-"Documents" = "   "
+"Documents" = "󰈙 "
 "Downloads" = " "
 "Music" = " "
 "Pictures" = " "

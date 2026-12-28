@@ -21,7 +21,7 @@ else
 fi
 
 # 2. Configure ~/.ssh/config for GitHub (if not already present)
-if [[ ! -f "$SSH_CONFIG" ]] || ! grep -q "Host github.com" "$SSH_CONFIG"; then
+if [[ ! -f "$SSH_CONFIG" ]] || ! grep -qE '^Host[[:space:]]+github\.com([[:space:]]|$)' "$SSH_CONFIG"; then
   echo "==> Adding GitHub host entry to $SSH_CONFIG..."
   cat <<EOF >>"$SSH_CONFIG"
 
@@ -46,7 +46,7 @@ echo "==> Your public SSH key:"
 cat "${KEY_PATH}.pub"
 echo ""
 
-if command -v wl-copy &>/dev/null; then
+if [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v wl-copy &>/dev/null; then
   wl-copy <"${KEY_PATH}.pub"
   echo "✓ Public key copied to clipboard!"
 fi

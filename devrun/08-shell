@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CURRENT_SHELL="$(getent passwd "$USER" | cut -d: -f7)"
+ZSH_BIN="$(command -v zsh || true)"
+
+if [[ -n "$ZSH_BIN" && "$CURRENT_SHELL" != */zsh ]]; then
+  chsh -s "$ZSH_BIN"
+fi

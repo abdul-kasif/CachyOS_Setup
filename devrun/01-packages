@@ -4,11 +4,17 @@ set -euo pipefail
 PACKAGES=(
   ghostty zsh zsh-syntax-highlighting zsh-autosuggestions starship
   tmux neovim code chromium
-  ttf-firacode-nerd ttf-meslo-nerd ttf-fantasque-nerd
+  ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-meslo-nerd ttf-fantasque-nerd
   ripgrep fd bat eza fzf zoxide tree
   lazygit lazydocker go-task
-  gcc make unzip wl-clipboard yay curl git
+  gcc make unzip bzip2 openssh wl-clipboard curl git
   rnote xournalpp
 )
+
+if pacman -Si yay &>/dev/null; then
+  PACKAGES+=(yay)
+else
+  echo "  ! 'yay' not found in pacman repos (install yay manually on vanilla Arch for AUR support)"
+fi
 
 sudo pacman -Syu --needed --noconfirm "${PACKAGES[@]}"

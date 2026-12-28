@@ -27,6 +27,30 @@ link_file() {
   echo "  linked $dst -> $src"
 }
 
+render_template() {
+  local src="$1"
+  local dst="$2"
+
+  if [[ ! -e "$src" ]]; then
+    echo "  ! Skipping $dst (missing template: $src)"
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$dst")"
+
+  # Remove old symlink from previous symlink-based setup, or back up a real file
+  if [[ -L "$dst" ]]; then
+    rm -f "$dst"
+  elif [[ -e "$dst" ]]; then
+    local rel="${dst#"$HOME"/}"
+    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    cp "$dst" "$BACKUP_DIR/$rel"
+  fi
+
+  sed "s|__HOME__|$HOME|g" "$src" > "$dst"
+  echo "  rendered $dst <- $src"
+}
+
 # Home-level dotfiles
 link_file "$CFG/zsh/.zshrc" "$HOME/.zshrc"
 link_file "$CFG/tmux/.tmux.conf" "$HOME/.tmux.conf"
@@ -40,8 +64,8 @@ link_file "$CFG/starship.toml" "$HOME/.config/starship.toml"
 link_file "$CFG/eza/theme.yml" "$HOME/.config/eza/theme.yml"
 link_file "$CFG/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
 link_file "$CFG/lazydocker/config.yml" "$HOME/.config/lazydocker/config.yml"
-link_file "$CFG/code-oss/settings.json" "$HOME/.config/Code - OSS/User/settings.json"
 link_file "$CFG/mise/config.toml" "$HOME/.config/mise/config.toml"
+render_template "$CFG/code-oss/settings.json.tmpl" "$HOME/.config/Code - OSS/User/settings.json"
 
 # LazyVim custom plugin overrides
 for plugin in "$CFG"/nvim/lua/plugins/*.lua; do

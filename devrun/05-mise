@@ -12,3 +12,8 @@ fi
 
 echo "==> Installing runtimes from ~/.config/mise/config.toml..."
 "$MISE_BIN" install
+
+if "$MISE_BIN" exec -- rustup --version &>/dev/null; then
+  echo "==> Ensuring rust-analyzer component is installed..."
+  "$MISE_BIN" exec -- rustup component add rust-analyzer
+fi
