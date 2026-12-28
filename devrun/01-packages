@@ -5,7 +5,7 @@ PACKAGES=(
   ghostty zsh zsh-syntax-highlighting zsh-autosuggestions starship
   tmux neovim code chromium
   ttf-firacode-nerd ttf-meslo-nerd ttf-fantasque-nerd
-  ripgrep fd bat eza fzf zoxide
+  ripgrep fd bat eza fzf zoxide tree
   lazygit lazydocker go-task
   gcc make unzip wl-clipboard yay curl git
   rnote xournalpp

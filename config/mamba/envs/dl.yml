@@ -1,0 +1,28 @@
+name: dl
+channels:
+  - conda-forge
+dependencies:
+  - gensim
+  - ipykernel
+  - ipywidgets
+  - jupyterlab
+  - lightgbm
+  - matplotlib
+  - numpy
+  - pandas
+  - pip
+  - pyarrow
+  - pytest
+  - python=3.12
+  - pytorch-gpu
+  - pyyaml
+  - ruff
+  - scikit-learn
+  - scipy
+  - seaborn
+  - torchaudio
+  - torchmetrics
+  - torchvision
+  - tqdm
+  - xgboost
+

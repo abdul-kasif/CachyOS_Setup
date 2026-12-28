@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BIN_DIR="$HOME/.local/bin"
+MAMBA_EXE="$BIN_DIR/micromamba"
+MAMBA_ROOT="$HOME/.local/share/mamba"
+ENVS_DIR="$DOTFILES_DIR/config/mamba/envs"
+
+# 1. Match CPU architecture
+case "$(uname -m)" in
+x86_64) ARCH="linux-64" ;;
+aarch64) ARCH="linux-aarch64" ;;
+*)
+  echo "  ! Unsupported architecture: $(uname -m)"
+  exit 1
+  ;;
+esac
+
+# 2. Install micromamba binary directly if missing (requires bzip2 for tar -j)
+if [[ ! -x "$MAMBA_EXE" ]]; then
+  echo "==> Installing micromamba ($ARCH)..."
+  mkdir -p "$BIN_DIR" "$MAMBA_ROOT"
+  curl -fsSL "https://micro.mamba.pm/api/micromamba/${ARCH}/latest" |
+    tar -xvj -C "$BIN_DIR" --strip-components=1 bin/micromamba
+  chmod +x "$MAMBA_EXE"
+else
+  echo "==> micromamba already installed at $MAMBA_EXE"
+fi
+
+# 3. Ensure root prefix exists
+mkdir -p "$MAMBA_ROOT"
+
+# 4. Recreate any exported environments in config/mamba/envs/*.yml
+if [[ -d "$ENVS_DIR" ]]; then
+  for env_file in "$ENVS_DIR"/*.yml; do
+    [[ -e "$env_file" ]] || continue
+    env_name="$(basename "$env_file" .yml)"
+
+    if [[ -d "$MAMBA_ROOT/envs/$env_name" ]]; then
+      echo "  ✓ Environment '$env_name' already exists (skipping)"
+    else
+      echo "==> Creating environment '$env_name' from $env_file..."
+      MAMBA_ROOT_PREFIX="$MAMBA_ROOT" "$MAMBA_EXE" create -n "$env_name" -f "$env_file" -y
+    fi
+  done
+fi
+
