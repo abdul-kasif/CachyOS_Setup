@@ -13,11 +13,3 @@ if command -v yay &>/dev/null && ! pacman -Qi code-marketplace &>/dev/null; then
   echo "==> Installing code-marketplace from AUR..."
   yay -S --needed --noconfirm code-marketplace
 fi
-
-if [[ -f "$EXT_FILE" ]]; then
-  echo "==> Installing Code - OSS extensions..."
-  while IFS= read -r ext; do
-    [[ -z "$ext" || "$ext" == \#* ]] && continue
-    code --install-extension "$ext" --force || echo "  ! Failed to install: $ext"
-  done < "$EXT_FILE"
-fi

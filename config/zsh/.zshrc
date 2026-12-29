@@ -82,8 +82,6 @@ ZSH_HIGHLIGHT_STYLES[arg0]='fg=#a6e3a1'
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086'
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
-# Runtime & environment managers
-[ -x "$HOME/.local/bin/mise" ] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 # >>> mamba initialize >>>
 export MAMBA_EXE="$HOME/.local/bin/micromamba"
@@ -98,6 +96,9 @@ if [ -x "$MAMBA_EXE" ]; then
   unset __mamba_setup
 fi
 # <<< mamba initialize <<<
+
+# Runtime & environment managers
+[ -x "$HOME/.local/bin/mise" ] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 # System Zsh plugins (must stay at the bottom)
 [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
